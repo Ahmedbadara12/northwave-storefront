@@ -4,7 +4,7 @@ A single-page e-commerce storefront built with Angular. It runs entirely in the 
 mock catalogue stands in for a backend, and cart and order state persist in `localStorage`, so the
 catalogue, cart, checkout and orders dashboard all work with no server to run.
 
-Live demo: _(link added after deployment)_
+Live demo: https://northwave-storefront.vercel.app
 
 ## What is in it
 
@@ -65,7 +65,8 @@ Production build:
 npm run build
 ```
 
-The output lands in `dist/storefront/browser`.
+The output lands in `dist/storefront/browser`. The live demo is deployed from this repository on
+Vercel, which builds it with the Angular preset.
 
 ## Structure
 
