@@ -1,0 +1,167 @@
+.pcard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.pcard:hover {
+  border-color: #d6dbe4;
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.pcard__media {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  background: #f4f5f8;
+  overflow: hidden;
+}
+
+.pcard__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.pcard:hover .pcard__media img {
+  transform: scale(1.035);
+}
+
+.pcard__tags {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pcard__soldout {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 8px 12px;
+  background: rgba(12, 16, 22, 0.82);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+
+.pcard__quick {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.18s ease, transform 0.18s ease, background-color 0.15s ease;
+}
+
+.pcard:hover .pcard__quick,
+.pcard__quick:focus-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.pcard__quick:hover {
+  background: #fff;
+}
+
+.pcard__body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 14px 15px 16px;
+  flex: 1 1 auto;
+}
+
+.pcard__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pcard__cat {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-soft);
+}
+
+.pcard__name {
+  font-size: 15.5px;
+  letter-spacing: -0.015em;
+}
+
+.pcard__name a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.pcard__tagline {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.pcard__foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.pcard__price {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.pcard__price .price {
+  font-size: 16px;
+}
+
+.pcard__stock {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--warn);
+}
+
+.pcard__stock--ok {
+  color: var(--muted-soft);
+}
+
+.pcard--soldout .pcard__media img {
+  filter: grayscale(0.55) opacity(0.75);
+}
+
+@media (hover: none) {
+  .pcard__quick {
+    display: none;
+  }
+}

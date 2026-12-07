@@ -1,0 +1,121 @@
+<div class="container page">
+  @if (order(); as order) {
+    <div class="confirm">
+      <div class="confirm__hero">
+        <span class="confirm__check" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m5 13 4 4L19 7" />
+          </svg>
+        </span>
+        <p class="eyebrow">Step 3 of 3</p>
+        <h1>Thanks, {{ order.customer.fullName.split(' ')[0] }}. Your order is in.</h1>
+        <p class="confirm__lede">
+          Order <strong>{{ order.id }}</strong> is being picked now. A receipt is on its way to
+          {{ order.customer.email }}.
+        </p>
+
+        <div class="confirm__facts">
+          <div>
+            <p class="confirm__fact-label">Order number</p>
+            <p class="confirm__fact-value">{{ order.id }}</p>
+          </div>
+          <div>
+            <p class="confirm__fact-label">Placed</p>
+            <p class="confirm__fact-value">{{ order.createdAt | date: 'MMM d, y, h:mm a' }}</p>
+          </div>
+          <div>
+            <p class="confirm__fact-label">Estimated delivery</p>
+            <p class="confirm__fact-value">{{ estimate() | date: 'EEEE, MMM d' }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="confirm__grid">
+        <section class="panel">
+          <h2 class="confirm__section-title">Items ({{ itemCount() }})</h2>
+          <ul class="confirm__items">
+            @for (item of order.items; track item.productId + item.variantName) {
+              <li>
+                <div class="confirm__thumb">
+                  <img [src]="item.image" [alt]="item.name" width="64" height="64" />
+                </div>
+                <div class="confirm__item-text">
+                  <p class="confirm__item-name">{{ item.name }}</p>
+                  <p class="confirm__item-meta">{{ item.variantName }} · Qty {{ item.qty }}</p>
+                </div>
+                <p class="confirm__item-price">{{ item.unitPrice * item.qty | currency: 'USD' }}</p>
+              </li>
+            }
+          </ul>
+
+          <dl class="totals">
+            <div>
+              <dt>Subtotal</dt>
+              <dd>{{ order.subtotal | currency: 'USD' }}</dd>
+            </div>
+            @if (order.discount > 0) {
+              <div class="totals__discount">
+                <dt>Discount{{ order.promoCode ? ' (' + order.promoCode + ')' : '' }}</dt>
+                <dd>−{{ order.discount | currency: 'USD' }}</dd>
+              </div>
+            }
+            <div>
+              <dt>Shipping</dt>
+              <dd>
+                @if (order.shipping === 0) {
+                  <span class="totals__free">Free</span>
+                } @else {
+                  {{ order.shipping | currency: 'USD' }}
+                }
+              </dd>
+            </div>
+            <div>
+              <dt>Tax</dt>
+              <dd>{{ order.tax | currency: 'USD' }}</dd>
+            </div>
+            <div class="totals__grand">
+              <dt>Total paid</dt>
+              <dd>{{ order.total | currency: 'USD' }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <aside class="confirm__side">
+          <section class="panel">
+            <h2 class="confirm__section-title">Shipping to</h2>
+            <address class="confirm__address">
+              {{ order.customer.fullName }}<br />
+              {{ order.customer.address }}<br />
+              {{ order.customer.city }}, {{ order.customer.region }} {{ order.customer.postalCode }}<br />
+              {{ order.customer.country }}<br />
+              {{ order.customer.phone }}
+            </address>
+          </section>
+
+          @if (order.notes) {
+            <section class="panel">
+              <h2 class="confirm__section-title">Order notes</h2>
+              <p class="confirm__notes">{{ order.notes }}</p>
+            </section>
+          }
+
+          <section class="panel confirm__next">
+            <h2 class="confirm__section-title">What next</h2>
+            <p>
+              This is a demo storefront, so nothing ships. The order now appears in the orders
+              dashboard, where you can move it through processing, shipped and delivered.
+            </p>
+            <a routerLink="/admin" class="btn btn--primary btn--block">Open the orders dashboard</a>
+            <a routerLink="/" class="btn btn--ghost btn--block">Continue shopping</a>
+          </section>
+        </aside>
+      </div>
+    </div>
+  } @else {
+    <div class="empty-state">
+      <h3>We could not find that order</h3>
+      <p>Orders live in this browser. If you cleared site data, the record is gone.</p>
+      <a routerLink="/" class="btn btn--primary btn--sm">Back to the shop</a>
+    </div>
+  }
+</div>

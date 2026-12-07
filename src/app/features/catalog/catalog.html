@@ -1,0 +1,171 @@
+<section class="hero">
+  <div class="container hero__inner">
+    <div class="hero__copy">
+      <span class="chip chip--accent">New season · 2026</span>
+      <h1>Objects built for<br /><em>quiet attention.</em></h1>
+      <p class="hero__lede">
+        Audio, desk and everyday pieces made from honest materials. Twelve products, one demo
+        storefront built with Angular.
+      </p>
+      <div class="hero__actions">
+        <button type="button" class="btn btn--primary" (click)="scrollToResults()">
+          Shop the collection
+        </button>
+        <a class="btn btn--ghost" routerLink="/admin">Orders dashboard</a>
+      </div>
+      <ul class="hero__proof">
+        <li>Free shipping over $100</li>
+        <li>30-day returns</li>
+        <li>2-year warranty</li>
+      </ul>
+    </div>
+
+    <div class="hero__art">
+      <div class="hero__glow" aria-hidden="true"></div>
+      <img src="/products/headphones.svg" alt="H1 over-ear headphones" width="640" height="640" />
+      <div class="hero__card">
+        <p class="eyebrow">Bestseller</p>
+        <p class="hero__card-name">H1 Over-Ear Headphones</p>
+        <p class="hero__card-price">
+          <span class="price">$349</span>
+          <span class="price--old">$399</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container catalog" id="results">
+  <aside class="filters" [class.filters--open]="filtersOpen()" aria-label="Product filters">
+    <div class="filters__head">
+      <h2>Filters</h2>
+      <button type="button" class="btn btn--quiet" (click)="clearFilters()" [disabled]="!hasAnyFilter()">
+        Clear all
+      </button>
+    </div>
+
+    <fieldset class="filters__group">
+      <legend>Category</legend>
+      @for (category of categories; track category.id) {
+        <label class="check">
+          <input
+            type="checkbox"
+            [checked]="selectedCategories().has(category.id)"
+            (change)="toggleCategory(category.id)"
+          />
+          <span class="check__box" aria-hidden="true">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m5 13 4 4L19 7" />
+            </svg>
+          </span>
+          <span class="check__label">{{ category.label }}</span>
+          <span class="check__count">{{ categoryCounts[category.id] }}</span>
+        </label>
+      }
+    </fieldset>
+
+    <fieldset class="filters__group">
+      <legend>Max price</legend>
+      <input
+        class="range"
+        type="range"
+        [min]="bounds.min"
+        [max]="bounds.max"
+        step="5"
+        [value]="maxPrice()"
+        (input)="onMaxPrice($event)"
+        aria-label="Maximum price"
+      />
+      <div class="range__labels">
+        <span>{{ bounds.min | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
+        <span class="range__value">Up to {{ maxPrice() | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
+      </div>
+    </fieldset>
+
+    <fieldset class="filters__group">
+      <legend>Rating</legend>
+      @for (option of ratingOptions; track option.value) {
+        <label class="check check--radio">
+          <input
+            type="radio"
+            name="rating"
+            [value]="option.value"
+            [checked]="minRating() === option.value"
+            (change)="setRating(option.value)"
+          />
+          <span class="check__dot" aria-hidden="true"></span>
+          <span class="check__label">{{ option.label }}</span>
+        </label>
+      }
+    </fieldset>
+
+    <fieldset class="filters__group">
+      <legend>Availability</legend>
+      <label class="switch">
+        <input type="checkbox" [checked]="inStockOnly()" (change)="toggleStock()" />
+        <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+        <span>In stock only</span>
+      </label>
+    </fieldset>
+
+    <button type="button" class="btn btn--primary btn--block filters__done" (click)="filtersOpen.set(false)">
+      Show {{ results().length }} products
+    </button>
+  </aside>
+
+  <div class="results">
+    <header class="results__bar">
+      <div>
+        <h2 class="results__title">{{ categoryLabel() }}</h2>
+        <p class="results__count">
+          {{ results().length }} of {{ allProducts.length }} products
+          @if (catalog.query().trim()) {
+            <span class="results__term">for “{{ catalog.query().trim() }}”</span>
+          }
+        </p>
+      </div>
+
+      <div class="results__controls">
+        <button
+          type="button"
+          class="btn btn--ghost btn--sm filters__toggle"
+          (click)="filtersOpen.set(!filtersOpen())"
+          [attr.aria-expanded]="filtersOpen()"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 6h16M7 12h10M10 18h4" />
+          </svg>
+          Filters
+          @if (activeFilterCount() > 0) {
+            <span class="filters__badge">{{ activeFilterCount() }}</span>
+          }
+        </button>
+
+        <label class="sr-only" for="sort-select">Sort products</label>
+        <select id="sort-select" class="select select--compact" (change)="onSort($event)">
+          @for (option of sortOptions; track option.value) {
+            <option [value]="option.value" [selected]="option.value === sort()">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+    </header>
+
+    @if (results().length > 0) {
+      <div class="grid">
+        @for (product of results(); track product.id) {
+          <app-product-card [product]="product" (add)="addToCart($event)" />
+        }
+      </div>
+    } @else {
+      <div class="empty-state">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.6-3.6" />
+        </svg>
+        <h3>No products match those filters</h3>
+        <p>Try a wider price range or clear the filters to see all twelve products.</p>
+        <button type="button" class="btn btn--primary btn--sm" (click)="clearFilters()">Clear filters</button>
+      </div>
+    }
+  </div>
+</section>

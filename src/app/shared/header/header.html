@@ -1,0 +1,51 @@
+<header class="hdr">
+  <div class="container hdr__row">
+    <a class="brand" routerLink="/" aria-label="Northwave, back to the shop">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+          <rect width="32" height="32" rx="9" fill="#0c1016" />
+          <path d="M10 22V10l12 12V10" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </span>
+      <span class="brand__name">Northwave</span>
+    </a>
+
+    <nav class="hdr__nav" aria-label="Main">
+      <a routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">Shop</a>
+      <a routerLink="/admin" routerLinkActive="is-active">Orders</a>
+    </nav>
+
+    <form class="hdr__search" role="search" (submit)="onSubmit($event)">
+      <svg class="hdr__search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.6-3.6" />
+      </svg>
+      <input
+        type="search"
+        [value]="catalog.query()"
+        (input)="onQuery($event)"
+        placeholder="Search products"
+        aria-label="Search products"
+        autocomplete="off"
+      />
+      @if (catalog.query()) {
+        <button type="button" class="hdr__clear" (click)="clearQuery()" aria-label="Clear search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+      }
+    </form>
+
+    <a class="hdr__cart" routerLink="/cart" [attr.aria-label]="'Bag, ' + cart.count() + ' items'">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6 8h12l-1.2 11.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8Z" />
+        <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
+      </svg>
+      <span class="hdr__cart-label">Bag</span>
+      @if (cart.count() > 0) {
+        <span class="hdr__badge">{{ cart.count() }}</span>
+      }
+    </a>
+  </div>
+</header>

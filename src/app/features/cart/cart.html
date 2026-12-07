@@ -1,0 +1,153 @@
+<div class="container page">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Checkout</p>
+      <h1>Your bag</h1>
+    </div>
+    <a routerLink="/" class="btn btn--quiet">← Continue shopping</a>
+  </header>
+
+  @if (cart.isEmpty()) {
+    <div class="empty-state">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6 8h12l-1.2 11.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8Z" />
+        <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
+      </svg>
+      <h3>Your bag is empty</h3>
+      <p>Twelve products are waiting in the shop, from headphones to linen throws.</p>
+      <a routerLink="/" class="btn btn--primary btn--sm">Browse products</a>
+    </div>
+  } @else {
+    <div class="cart">
+      <section class="cart__items" aria-label="Items in your bag">
+        <div class="cart__progress">
+          <div class="cart__progress-bar" role="progressbar" [attr.aria-valuenow]="cart.freeShippingProgress()" aria-valuemin="0" aria-valuemax="100">
+            <span [style.width.%]="cart.freeShippingProgress()"></span>
+          </div>
+          @if (cart.shipping() === 0) {
+            <p>Free shipping unlocked.</p>
+          } @else {
+            <p>
+              Add {{ cart.remainingForFreeShipping() | currency: 'USD' }} more for free shipping.
+            </p>
+          }
+        </div>
+
+        <ul class="lines">
+          @for (entry of cart.entries(); track entry.productId + entry.variantId) {
+            <li class="line">
+              <a class="line__media" [routerLink]="['/product', entry.productId]">
+                <img [src]="entry.product.image" [alt]="entry.product.name" width="160" height="160" />
+              </a>
+
+              <div class="line__body">
+                <div class="line__head">
+                  <div>
+                    <h3 class="line__name">
+                      <a [routerLink]="['/product', entry.productId]">{{ entry.product.name }}</a>
+                    </h3>
+                    <p class="line__meta">{{ entry.variant.name }} · {{ entry.product.category }}</p>
+                  </div>
+                  <p class="line__total price">
+                    {{ entry.lineTotal | currency: 'USD' }}
+                  </p>
+                </div>
+
+                <div class="line__foot">
+                  <app-qty-stepper
+                    size="sm"
+                    [value]="entry.qty"
+                    [max]="entry.product.stock"
+                    [label]="entry.product.name"
+                    (valueChange)="setQty(entry, $event)"
+                  />
+                  <p class="line__unit">{{ entry.product.price | currency: 'USD' }} each</p>
+                  <button type="button" class="btn btn--quiet line__remove" (click)="remove(entry)">
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </li>
+          }
+        </ul>
+
+        <div class="cart__note">
+          <p>
+            <strong>Demo checkout.</strong> Orders are stored in this browser only and no payment is
+            taken.
+          </p>
+        </div>
+      </section>
+
+      <aside class="summary" aria-label="Order summary">
+        <h2 class="summary__title">Order summary</h2>
+
+        <form class="promo" (submit)="applyPromo(); $event.preventDefault()">
+          @if (cart.promo(); as code) {
+            <div class="promo__applied">
+              <span class="chip chip--accent">{{ code }} applied</span>
+              <button type="button" class="btn btn--quiet" (click)="removePromo()">Remove</button>
+            </div>
+          } @else {
+            <label class="sr-only" for="promo">Promo code</label>
+            <div class="promo__row">
+              <input
+                id="promo"
+                class="input"
+                type="text"
+                placeholder="Promo code"
+                [value]="promoInput()"
+                (input)="onPromoInput($event)"
+                autocomplete="off"
+              />
+              <button type="submit" class="btn btn--ghost btn--sm">Apply</button>
+            </div>
+            @if (promoError()) {
+              <p class="field-error">{{ promoError() }}</p>
+            } @else {
+              <p class="field-hint">Try WELCOME10 for 10% off.</p>
+            }
+          }
+        </form>
+
+        <dl class="totals">
+          <div>
+            <dt>Subtotal</dt>
+            <dd>{{ cart.subtotal() | currency: 'USD' }}</dd>
+          </div>
+          @if (cart.discount() > 0) {
+            <div class="totals__discount">
+              <dt>Discount</dt>
+              <dd>−{{ cart.discount() | currency: 'USD' }}</dd>
+            </div>
+          }
+          <div>
+            <dt>Shipping</dt>
+            <dd>
+              @if (cart.shipping() === 0) {
+                <span class="totals__free">Free</span>
+              } @else {
+                {{ cart.shipping() | currency: 'USD' }}
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>Estimated tax</dt>
+            <dd>{{ cart.tax() | currency: 'USD' }}</dd>
+          </div>
+          <div class="totals__grand">
+            <dt>Total</dt>
+            <dd>{{ cart.total() | currency: 'USD' }}</dd>
+          </div>
+        </dl>
+
+        <a routerLink="/checkout" class="btn btn--primary btn--block">Checkout</a>
+
+        <ul class="summary__perks">
+          <li>Free returns within 30 days</li>
+          <li>Secure demo checkout, no card charged</li>
+        </ul>
+      </aside>
+    </div>
+  }
+</div>

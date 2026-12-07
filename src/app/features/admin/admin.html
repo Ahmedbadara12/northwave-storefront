@@ -1,0 +1,214 @@
+<div class="container page">
+  <header class="admin-head">
+    <div>
+      <p class="eyebrow">Internal</p>
+      <h1>Orders dashboard</h1>
+      <p class="admin-head__lede">
+        Every order placed at checkout lands here. Change a status and it saves in this browser.
+      </p>
+    </div>
+    <div class="admin-head__actions">
+      <a routerLink="/" class="btn btn--ghost btn--sm">Back to shop</a>
+      <button type="button" class="btn btn--sm" (click)="resetDemoData()">Reset demo data</button>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Store statistics">
+    <article class="stat">
+      <p class="stat__label">Revenue</p>
+      <p class="stat__value">{{ stats().revenue | currency: 'USD' : 'symbol' : '1.0-0' }}</p>
+      <p class="stat__hint">Excludes cancelled orders</p>
+    </article>
+    <article class="stat">
+      <p class="stat__label">Orders</p>
+      <p class="stat__value">{{ stats().orderCount }}</p>
+      <p class="stat__hint">{{ stats().openOrders }} still open</p>
+    </article>
+    <article class="stat">
+      <p class="stat__label">Average order</p>
+      <p class="stat__value">{{ stats().avgOrderValue | currency: 'USD' : 'symbol' : '1.0-0' }}</p>
+      <p class="stat__hint">Across paid orders</p>
+    </article>
+    <article class="stat">
+      <p class="stat__label">Items sold</p>
+      <p class="stat__value">{{ stats().itemsSold }}</p>
+      <p class="stat__hint">Units, not orders</p>
+    </article>
+  </section>
+
+  <section class="panel chart-panel" aria-label="Revenue over the last seven days">
+    <div class="chart-panel__head">
+      <div>
+        <h2>Revenue, last 7 days</h2>
+        <p>{{ stats().revenue | currency: 'USD' : 'symbol' : '1.0-0' }} booked in total</p>
+      </div>
+      <span class="chip">Daily</span>
+    </div>
+
+    <div class="chart">
+      @for (day of revenueByDay(); track day.iso) {
+        <div class="chart__col">
+          <div class="chart__bar-wrap">
+            <div
+              class="chart__bar"
+              [style.height.%]="barHeight(day.value)"
+              [class.chart__bar--empty]="day.value === 0"
+              [attr.title]="day.label + ': ' + (day.value | currency: 'USD')"
+            >
+              @if (day.value > 0) {
+                <span class="chart__value">{{ day.value | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
+              }
+            </div>
+          </div>
+          <p class="chart__label">{{ day.label }}</p>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="orders-panel" aria-label="Orders">
+    <div class="orders-panel__head">
+      <div class="tabs" role="tablist">
+        @for (status of statuses; track status.value) {
+          <button
+            type="button"
+            role="tab"
+            class="tab"
+            [class.is-active]="filter() === status.value"
+            [attr.aria-selected]="filter() === status.value"
+            (click)="filter.set(status.value)"
+          >
+            {{ status.label }}
+            <span class="tab__count">{{ countFor(status.value) }}</span>
+          </button>
+        }
+      </div>
+
+      <div class="orders-panel__search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.6-3.6" />
+        </svg>
+        <input
+          type="search"
+          placeholder="Search order, name or email"
+          [value]="search()"
+          (input)="onSearch($event)"
+          aria-label="Search orders"
+        />
+      </div>
+    </div>
+
+    @if (filtered().length > 0) {
+      <div class="table-wrap">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th scope="col">Order</th>
+              <th scope="col">Placed</th>
+              <th scope="col">Customer</th>
+              <th scope="col" class="num">Items</th>
+              <th scope="col" class="num">Total</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="sr-only">Details</span></th>
+            </tr>
+          </thead>
+
+          @for (order of filtered(); track order.id) {
+            <tbody>
+              <tr class="row" [class.row--open]="expanded() === order.id" (click)="toggle(order.id)">
+                <td class="mono">{{ order.id }}</td>
+                <td>{{ order.createdAt | date: 'MMM d, h:mm a' }}</td>
+                <td>
+                  <p class="cell-name">{{ order.customer.fullName }}</p>
+                  <p class="cell-sub">{{ order.customer.email }}</p>
+                </td>
+                <td class="num">{{ itemCount(order) }}</td>
+                <td class="num strong">{{ order.total | currency: 'USD' }}</td>
+                <td>
+                  <div class="status-cell" (click)="$event.stopPropagation()">
+                    <label class="sr-only" [attr.for]="'status-' + order.id">Status for {{ order.id }}</label>
+                    <select
+                      class="status-select"
+                      [class]="'status-select status-select--' + order.status"
+                      [id]="'status-' + order.id"
+                      [value]="order.status"
+                      (change)="onStatusChange(order, $event)"
+                    >
+                      @for (status of statusOptions; track status) {
+                        <option [value]="status" [selected]="status === order.status">{{ status }}</option>
+                      }
+                    </select>
+                  </div>
+                </td>
+                <td class="chev">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" [style.transform]="expanded() === order.id ? 'rotate(180deg)' : 'none'" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </td>
+              </tr>
+
+              @if (expanded() === order.id) {
+                <tr class="detail">
+                  <td colspan="7">
+                    <div class="detail__grid">
+                      <div>
+                        <p class="detail__label">Items</p>
+                        <ul class="detail__items">
+                          @for (item of order.items; track item.productId + item.variantName) {
+                            <li>
+                              <img [src]="item.image" [alt]="item.name" width="40" height="40" />
+                              <span class="detail__item-name">{{ item.name }}</span>
+                              <span class="detail__item-meta">{{ item.variantName }} × {{ item.qty }}</span>
+                              <span class="detail__item-price">{{ item.unitPrice * item.qty | currency: 'USD' }}</span>
+                            </li>
+                          }
+                        </ul>
+                      </div>
+
+                      <div>
+                        <p class="detail__label">Ship to</p>
+                        <p class="detail__text">
+                          {{ order.customer.fullName }}<br />
+                          {{ order.customer.address }}<br />
+                          {{ order.customer.city }}, {{ order.customer.region }}
+                          {{ order.customer.postalCode }}<br />
+                          {{ order.customer.country }}<br />
+                          {{ order.customer.phone }}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p class="detail__label">Payment</p>
+                        <dl class="detail__totals">
+                          <div><dt>Subtotal</dt><dd>{{ order.subtotal | currency: 'USD' }}</dd></div>
+                          @if (order.discount > 0) {
+                            <div><dt>Discount</dt><dd>−{{ order.discount | currency: 'USD' }}</dd></div>
+                          }
+                          <div><dt>Shipping</dt><dd>{{ order.shipping | currency: 'USD' }}</dd></div>
+                          <div><dt>Tax</dt><dd>{{ order.tax | currency: 'USD' }}</dd></div>
+                          <div class="detail__grand"><dt>Total</dt><dd>{{ order.total | currency: 'USD' }}</dd></div>
+                        </dl>
+                        @if (order.notes) {
+                          <p class="detail__note">Note: {{ order.notes }}</p>
+                        }
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          }
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <h3>No orders match</h3>
+        <p>Clear the search or pick another status to see more orders.</p>
+        <button type="button" class="btn btn--primary btn--sm" (click)="filter.set('all'); search.set('')">
+          Show all orders
+        </button>
+      </div>
+    }
+  </section>
+</div>

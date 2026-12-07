@@ -1,0 +1,195 @@
+@if (product(); as product) {
+  <div class="container pdp">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a routerLink="/">Shop</a>
+      <span aria-hidden="true">/</span>
+      <span>{{ categoryLabel() }}</span>
+      <span aria-hidden="true">/</span>
+      <span class="crumbs__current">{{ product.name }}</span>
+    </nav>
+
+    <div class="pdp__grid">
+      <div class="pdp__gallery">
+        <div class="pdp__main" [class.pdp__main--detail]="view() === 1" [class.pdp__main--neutral]="view() === 2">
+          <img [src]="product.image" [alt]="product.name" width="640" height="640" />
+          @if (onSale()) {
+            <span class="pdp__sale">Save {{ product.compareAtPrice! - product.price | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
+          }
+        </div>
+        <div class="pdp__thumbs">
+          @for (item of views; track item.id) {
+            <button
+              type="button"
+              class="pdp__thumb"
+              [class.is-active]="view() === item.id"
+              (click)="view.set(item.id)"
+              [attr.aria-label]="'View ' + item.label"
+              [attr.aria-pressed]="view() === item.id"
+            >
+              <img
+                [src]="product.image"
+                alt=""
+                [class.zoom]="item.id === 1"
+                [class.neutral]="item.id === 2"
+                width="120"
+                height="120"
+              />
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="pdp__info">
+        <div class="pdp__badges">
+          <span class="chip">{{ categoryLabel() }}</span>
+          @if (product.badge) {
+            <span class="chip chip--accent">{{ product.badge }}</span>
+          }
+        </div>
+
+        <h1>{{ product.name }}</h1>
+        <p class="pdp__tagline">{{ product.tagline }}</p>
+
+        <div class="pdp__rating">
+          <app-rating [value]="product.rating" [count]="product.reviewCount" />
+          <span class="pdp__dot" aria-hidden="true"></span>
+          @if (soldOut()) {
+            <span class="pdp__stock pdp__stock--out">Out of stock</span>
+          } @else if (product.stock <= 10) {
+            <span class="pdp__stock">Only {{ product.stock }} left</span>
+          } @else {
+            <span class="pdp__stock pdp__stock--ok">In stock, ships today</span>
+          }
+        </div>
+
+        <div class="pdp__price">
+          <span class="price">{{ product.price | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
+          @if (onSale()) {
+            <span class="price--old">{{ product.compareAtPrice | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
+            <span class="tag tag--sale">Sale</span>
+          }
+        </div>
+
+        <div class="pdp__option">
+          <p class="pdp__option-label">
+            Colour
+            <span class="pdp__option-value">{{ selectedVariant()?.name }}</span>
+          </p>
+          <div class="swatches">
+            @for (variant of product.variants; track variant.id) {
+              <button
+                type="button"
+                class="swatch"
+                [class.is-active]="variantId() === variant.id"
+                [style.--swatch]="variant.hex"
+                (click)="setVariant(variant.id)"
+                [attr.aria-label]="variant.name"
+                [attr.aria-pressed]="variantId() === variant.id"
+              ></button>
+            }
+          </div>
+        </div>
+
+        <div class="pdp__buy">
+          <app-qty-stepper
+            [value]="qty()"
+            [max]="product.stock > 0 ? product.stock : 1"
+            [label]="product.name"
+            (valueChange)="qty.set($event)"
+          />
+          <button
+            type="button"
+            class="btn btn--primary pdp__add"
+            [disabled]="soldOut()"
+            (click)="addToCart()"
+          >
+            @if (soldOut()) {
+              Out of stock
+            } @else {
+              Add to bag · {{ product.price * qty() | currency: 'USD' : 'symbol' : '1.0-0' }}
+            }
+          </button>
+        </div>
+
+        <ul class="pdp__perks">
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z" /><circle cx="7" cy="18" r="1.6" /><circle cx="17.5" cy="18" r="1.6" /></svg>
+            Free shipping over $100
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /></svg>
+            30-day returns, no questions
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z" /><path d="m9 12 2 2 4-4" /></svg>
+            2-year warranty
+          </li>
+        </ul>
+
+        <div class="pdp__tabs">
+          <div class="pdp__tabbar" role="tablist">
+            <button type="button" role="tab" [attr.aria-selected]="tab() === 'details'" [class.is-active]="tab() === 'details'" (click)="setTab('details')">Details</button>
+            <button type="button" role="tab" [attr.aria-selected]="tab() === 'specs'" [class.is-active]="tab() === 'specs'" (click)="setTab('specs')">Specs</button>
+            <button type="button" role="tab" [attr.aria-selected]="tab() === 'shipping'" [class.is-active]="tab() === 'shipping'" (click)="setTab('shipping')">Shipping</button>
+          </div>
+
+          @switch (tab()) {
+            @case ('details') {
+              <div class="pdp__tabpanel">
+                <p class="pdp__description">{{ product.description }}</p>
+                <ul class="pdp__features">
+                  @for (feature of product.features; track feature) {
+                    <li>{{ feature }}</li>
+                  }
+                </ul>
+              </div>
+            }
+            @case ('specs') {
+              <div class="pdp__tabpanel">
+                <dl class="specs">
+                  @for (spec of product.specs; track spec.label) {
+                    <div class="specs__row">
+                      <dt>{{ spec.label }}</dt>
+                      <dd>{{ spec.value }}</dd>
+                    </div>
+                  }
+                </dl>
+              </div>
+            }
+            @case ('shipping') {
+              <div class="pdp__tabpanel">
+                <p class="pdp__description">
+                  Orders placed before 2pm ship the same working day. Standard delivery takes 3 to 5
+                  business days and is free on orders over $100. Returns are open for 30 days from
+                  delivery, in any condition.
+                </p>
+              </div>
+            }
+          }
+        </div>
+      </div>
+    </div>
+
+    @if (related().length > 0) {
+      <section class="related">
+        <div class="related__head">
+          <h2>You might also like</h2>
+          <a routerLink="/" class="btn btn--quiet">See everything</a>
+        </div>
+        <div class="related__grid">
+          @for (item of related(); track item.id) {
+            <app-product-card [product]="item" (add)="addRelated($event)" />
+          }
+        </div>
+      </section>
+    }
+  </div>
+} @else {
+  <div class="container page">
+    <div class="empty-state">
+      <h3>That product does not exist</h3>
+      <p>The link may be out of date. The full catalogue is one click away.</p>
+      <a class="btn btn--primary btn--sm" routerLink="/">Back to the shop</a>
+    </div>
+  </div>
+}

@@ -1,0 +1,60 @@
+<article class="pcard" [class.pcard--soldout]="soldOut()">
+  <a class="pcard__media" [routerLink]="['/product', product().id]" [attr.aria-label]="product().name">
+    <img [src]="product().image" [alt]="product().name" loading="lazy" width="640" height="640" />
+
+    <span class="pcard__tags">
+      @if (product().badge === 'Bestseller') {
+        <span class="tag">Bestseller</span>
+      } @else if (product().badge === 'New') {
+        <span class="tag tag--soft">New</span>
+      } @else if (product().badge === 'Limited') {
+        <span class="tag">Limited</span>
+      }
+      @if (onSale()) {
+        <span class="tag tag--sale">Sale</span>
+      }
+    </span>
+
+    @if (soldOut()) {
+      <span class="pcard__soldout">Out of stock</span>
+    } @else {
+      <button
+        type="button"
+        class="pcard__quick"
+        (click)="addToBag(); $event.preventDefault(); $event.stopPropagation()"
+        [attr.aria-label]="'Add ' + product().name + ' to bag'"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        <span>Add to bag</span>
+      </button>
+    }
+  </a>
+
+  <div class="pcard__body">
+    <div class="pcard__meta">
+      <span class="pcard__cat">{{ categoryLabel() }}</span>
+      <app-rating [value]="product().rating" [count]="product().reviewCount" />
+    </div>
+
+    <h3 class="pcard__name">
+      <a [routerLink]="['/product', product().id]">{{ product().name }}</a>
+    </h3>
+    <p class="pcard__tagline">{{ product().tagline }}</p>
+
+    <div class="pcard__foot">
+      <p class="pcard__price">
+        <span class="price">{{ product().price | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
+        @if (onSale()) {
+          <span class="price--old">{{ product().compareAtPrice | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
+        }
+      </p>
+      @if (lowStock()) {
+        <span class="pcard__stock">Only {{ product().stock }} left</span>
+      } @else if (!soldOut()) {
+        <span class="pcard__stock pcard__stock--ok">In stock</span>
+      }
+    </div>
+  </div>
+</article>

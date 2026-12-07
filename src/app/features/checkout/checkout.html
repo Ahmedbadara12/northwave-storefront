@@ -1,0 +1,236 @@
+<div class="container page">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Step 2 of 3</p>
+      <h1>Checkout</h1>
+    </div>
+    <a routerLink="/cart" class="btn btn--quiet">← Back to bag</a>
+  </header>
+
+  @if (cart.isEmpty() && !finished()) {
+    <div class="empty-state">
+      <h3>There is nothing to check out</h3>
+      <p>Add a product to your bag first, then come back here.</p>
+      <a routerLink="/" class="btn btn--primary btn--sm">Browse products</a>
+    </div>
+  } @else {
+    <div class="checkout">
+      <form class="checkout__form" [formGroup]="form" (ngSubmit)="placeOrder()" novalidate>
+        <section class="panel">
+          <div class="panel__head">
+            <h2>Contact</h2>
+            <p>Order updates go to this address.</p>
+          </div>
+          <div class="grid-2">
+            <div class="field" [class.has-error]="isInvalid('email')">
+              <label for="email">Email</label>
+              <input id="email" class="input" type="email" formControlName="email" placeholder="you@example.com" autocomplete="email" />
+              @if (isInvalid('email')) {
+                <p class="field-error">{{ errorMessage('email') }}</p>
+              }
+            </div>
+            <div class="field" [class.has-error]="isInvalid('phone')">
+              <label for="phone">Phone</label>
+              <input id="phone" class="input" type="tel" formControlName="phone" placeholder="+20 100 000 0000" autocomplete="tel" />
+              @if (isInvalid('phone')) {
+                <p class="field-error">{{ errorMessage('phone') }}</p>
+              }
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel__head">
+            <h2>Shipping address</h2>
+            <p>Where the order should land.</p>
+          </div>
+          <div class="grid-2">
+            <div class="field field--wide" [class.has-error]="isInvalid('fullName')">
+              <label for="fullName">Full name</label>
+              <input id="fullName" class="input" type="text" formControlName="fullName" placeholder="Ahmed Badr" autocomplete="name" />
+              @if (isInvalid('fullName')) {
+                <p class="field-error">{{ errorMessage('fullName') }}</p>
+              }
+            </div>
+            <div class="field field--wide" [class.has-error]="isInvalid('address')">
+              <label for="address">Street address</label>
+              <input id="address" class="input" type="text" formControlName="address" placeholder="14 Sharia 9, Maadi" autocomplete="street-address" />
+              @if (isInvalid('address')) {
+                <p class="field-error">{{ errorMessage('address') }}</p>
+              }
+            </div>
+            <div class="field" [class.has-error]="isInvalid('city')">
+              <label for="city">City</label>
+              <input id="city" class="input" type="text" formControlName="city" placeholder="Cairo" autocomplete="address-level2" />
+              @if (isInvalid('city')) {
+                <p class="field-error">{{ errorMessage('city') }}</p>
+              }
+            </div>
+            <div class="field" [class.has-error]="isInvalid('region')">
+              <label for="region">Governorate / region</label>
+              <input id="region" class="input" type="text" formControlName="region" placeholder="Cairo Governorate" autocomplete="address-level1" />
+              @if (isInvalid('region')) {
+                <p class="field-error">{{ errorMessage('region') }}</p>
+              }
+            </div>
+            <div class="field" [class.has-error]="isInvalid('postalCode')">
+              <label for="postalCode">Postal code</label>
+              <input id="postalCode" class="input" type="text" formControlName="postalCode" placeholder="11728" autocomplete="postal-code" />
+              @if (isInvalid('postalCode')) {
+                <p class="field-error">{{ errorMessage('postalCode') }}</p>
+              }
+            </div>
+            <div class="field" [class.has-error]="isInvalid('country')">
+              <label for="country">Country</label>
+              <select id="country" class="select" formControlName="country">
+                @for (country of countries; track country) {
+                  <option [value]="country">{{ country }}</option>
+                }
+              </select>
+              @if (isInvalid('country')) {
+                <p class="field-error">{{ errorMessage('country') }}</p>
+              }
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel__head panel__head--row">
+            <div>
+              <h2>Payment</h2>
+              <p>Demo only. Nothing is charged and no card data leaves the browser.</p>
+            </div>
+            <button type="button" class="btn btn--ghost btn--sm" (click)="useDemoCard()">
+              Use test card
+            </button>
+          </div>
+
+          <div class="grid-2">
+            <div class="field field--wide" [class.has-error]="isInvalid('cardName')">
+              <label for="cardName">Name on card</label>
+              <input id="cardName" class="input" type="text" formControlName="cardName" placeholder="AHMED BADR" autocomplete="cc-name" />
+              @if (isInvalid('cardName')) {
+                <p class="field-error">{{ errorMessage('cardName') }}</p>
+              }
+            </div>
+            <div class="field field--wide" [class.has-error]="isInvalid('cardNumber')">
+              <label for="cardNumber">Card number</label>
+              <input
+                id="cardNumber"
+                class="input"
+                type="text"
+                inputmode="numeric"
+                formControlName="cardNumber"
+                placeholder="4242 4242 4242 4242"
+                autocomplete="cc-number"
+                (input)="onCardInput($event)"
+              />
+              @if (isInvalid('cardNumber')) {
+                <p class="field-error">{{ errorMessage('cardNumber') }}</p>
+              } @else {
+                <p class="field-hint">Test card: 4242 4242 4242 4242</p>
+              }
+            </div>
+            <div class="field" [class.has-error]="isInvalid('expiry')">
+              <label for="expiry">Expiry</label>
+              <input
+                id="expiry"
+                class="input"
+                type="text"
+                inputmode="numeric"
+                formControlName="expiry"
+                placeholder="MM/YY"
+                autocomplete="cc-exp"
+                (input)="onExpiryInput($event)"
+              />
+              @if (isInvalid('expiry')) {
+                <p class="field-error">{{ errorMessage('expiry') }}</p>
+              }
+            </div>
+            <div class="field" [class.has-error]="isInvalid('cvc')">
+              <label for="cvc">CVC</label>
+              <input id="cvc" class="input" type="text" inputmode="numeric" formControlName="cvc" placeholder="123" autocomplete="cc-csc" />
+              @if (isInvalid('cvc')) {
+                <p class="field-error">{{ errorMessage('cvc') }}</p>
+              }
+            </div>
+            <div class="field field--wide">
+              <label for="notes">Order notes <span class="field-hint">(optional)</span></label>
+              <textarea id="notes" class="textarea" formControlName="notes" placeholder="Doorbell is broken, call on arrival"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <div class="checkout__submit">
+          <button type="submit" class="btn btn--primary btn--block" [disabled]="submitting()">
+            @if (submitting()) {
+              Placing order…
+            } @else {
+              Place order · {{ cart.total() | currency: 'USD' }}
+            }
+          </button>
+          <p class="checkout__terms">
+            By placing this order you agree to the demo terms. No payment is taken and no data leaves
+            your browser.
+          </p>
+        </div>
+      </form>
+
+      <aside class="order-summary" aria-label="Order summary">
+        <h2 class="order-summary__title">In your bag ({{ itemCount() }})</h2>
+
+        <ul class="order-summary__items">
+          @for (entry of cart.entries(); track entry.productId + entry.variantId) {
+            <li>
+              <div class="order-summary__thumb">
+                <img [src]="entry.product.image" [alt]="entry.product.name" width="64" height="64" />
+                <span class="order-summary__qty">{{ entry.qty }}</span>
+              </div>
+              <div class="order-summary__text">
+                <p class="order-summary__name">{{ entry.product.name }}</p>
+                <p class="order-summary__variant">{{ entry.variant.name }}</p>
+              </div>
+              <p class="order-summary__price">{{ entry.lineTotal | currency: 'USD' }}</p>
+            </li>
+          }
+        </ul>
+
+        <dl class="totals">
+          <div>
+            <dt>Subtotal</dt>
+            <dd>{{ cart.subtotal() | currency: 'USD' }}</dd>
+          </div>
+          @if (cart.discount() > 0) {
+            <div class="totals__discount">
+              <dt>Discount ({{ cart.promo() }})</dt>
+              <dd>−{{ cart.discount() | currency: 'USD' }}</dd>
+            </div>
+          }
+          <div>
+            <dt>Shipping</dt>
+            <dd>
+              @if (cart.shipping() === 0) {
+                <span class="totals__free">Free</span>
+              } @else {
+                {{ cart.shipping() | currency: 'USD' }}
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>Estimated tax</dt>
+            <dd>{{ cart.tax() | currency: 'USD' }}</dd>
+          </div>
+          <div class="totals__grand">
+            <dt>Total</dt>
+            <dd>{{ cart.total() | currency: 'USD' }}</dd>
+          </div>
+        </dl>
+
+        <ul class="order-summary__perks">
+          <li>3 to 5 business day delivery</li>
+          <li>30-day returns</li>
+        </ul>
+      </aside>
+    </div>
+  }
+</div>
