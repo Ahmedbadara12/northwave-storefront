@@ -91,6 +91,25 @@ const SEEDS: SeedOrder[] = [
     ],
   },
   {
+    id: 'NW-284735',
+    daysAgo: 2,
+    status: 'shipped',
+    customer: {
+      fullName: 'Layla Mostafa',
+      email: 'layla.mostafa@example.com',
+      phone: '+20 100 774 5561',
+      address: '9 Mohamed Mazhar, Zamalek',
+      city: 'Cairo',
+      region: 'Cairo Governorate',
+      postalCode: '11211',
+      country: 'Egypt',
+    },
+    items: [
+      { productId: 'everyday-tote', qty: 1 },
+      { productId: 'ceramic-mug-set', qty: 1 },
+    ],
+  },
+  {
     id: 'NW-284690',
     daysAgo: 4,
     status: 'cancelled',
