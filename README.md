@@ -65,6 +65,16 @@ Production build:
 npm run build
 ```
 
+Unit tests (vitest, via the Angular test builder):
+
+```bash
+npm test -- --watch=false
+```
+
+They cover the shared pricing rules, the card and expiry validators, the cart service and the
+order service, so the money and validation logic the catalogue, cart, checkout and dashboard all
+depend on is checked without a browser.
+
 The output lands in `dist/storefront/browser`. The live demo is deployed from this repository on
 Vercel, which builds it with the Angular preset.
 
